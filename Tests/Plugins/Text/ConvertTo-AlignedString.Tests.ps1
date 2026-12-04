@@ -14,7 +14,7 @@ InModuleScope 'PScribo' {
 
             $result = ConvertTo-AlignedString -InputObject $testString -Width 50
 
-            $result | Should Be $expected
+            $result | Should -Be $expected
         }
 
         It 'Aligns to left alignment without new line' {
@@ -23,7 +23,7 @@ InModuleScope 'PScribo' {
 
             $result = ConvertTo-AlignedString -InputObject $testString -Width 50 -NoNewLine
 
-            $result | Should Be $expected
+            $result | Should -Be $expected
         }
 
         It 'Aligns to left alignment and indents with tabs' {
@@ -32,7 +32,7 @@ InModuleScope 'PScribo' {
 
             $result = ConvertTo-AlignedString -InputObject $testString -Tabs 2
 
-            $result | Should Be $expected
+            $result | Should -Be $expected
         }
 
         It 'Pads string when using right alignment and adds new line' {
@@ -41,7 +41,7 @@ InModuleScope 'PScribo' {
 
             $result = ConvertTo-AlignedString -InputObject $testString -Width 50 -Align Right
 
-            $result | Should Be $expected
+            $result | Should -Be $expected
         }
 
         It 'Pads string when using right alignment without new line' {
@@ -50,7 +50,7 @@ InModuleScope 'PScribo' {
 
             $result = ConvertTo-AlignedString -InputObject $testString -Width 50 -Align Right -NoNewLine
 
-            $result | Should Be $expected
+            $result | Should -Be $expected
         }
 
         It 'Pads string when using center alignment and adds new line' {
@@ -59,7 +59,7 @@ InModuleScope 'PScribo' {
 
             $result = ConvertTo-AlignedString -InputObject $testString -Width 50 -Align Center
 
-            $result | Should Be $expected
+            $result | Should -Be $expected
         }
 
         It 'Pads string when using center alignment without new line' {
@@ -68,7 +68,7 @@ InModuleScope 'PScribo' {
 
             $result = ConvertTo-AlignedString -InputObject $testString -Width 50 -Align Center -NoNewLine
 
-            $result | Should Be $expected
+            $result | Should -Be $expected
         }
 
         It 'Wraps text at empty space when over the specified width and adds new line' {
@@ -77,7 +77,7 @@ InModuleScope 'PScribo' {
 
             $result = ConvertTo-AlignedString -InputObject $testString -Width 25
 
-            $result | Should Be $expected
+            $result | Should -Be $expected
         }
 
         It 'Wraps text at empty space when over the specified width without new line' {
@@ -86,7 +86,7 @@ InModuleScope 'PScribo' {
 
             $result = ConvertTo-AlignedString -InputObject $testString -Width 25 -NoNewLine
 
-            $result | Should Be $expected
+            $result | Should -Be $expected
         }
 
         It 'Wraps unbroken line when over the specified width' {
@@ -95,7 +95,7 @@ InModuleScope 'PScribo' {
 
             $result = ConvertTo-AlignedString -InputObject $testString -Width 25
 
-            $result | Should Be $expected
+            $result | Should -Be $expected
         }
 
         It 'Wraps unbroken line when over the specified width without new line' {
@@ -104,7 +104,7 @@ InModuleScope 'PScribo' {
 
             $result = ConvertTo-AlignedString -InputObject $testString -Width 25 -NoNewLine
 
-            $result | Should Be $expected
+            $result | Should -Be $expected
         }
 
         It 'Wraps text at blank line and indents with tabs and adds new line' {
@@ -113,7 +113,7 @@ InModuleScope 'PScribo' {
 
             $result = ConvertTo-AlignedString -InputObject $testString -Width 25 -Tabs 2
 
-            $result | Should Be $expected
+            $result | Should -Be $expected
         }
 
         It 'Wraps text at blank line and indents with tabs without new line' {
@@ -122,7 +122,7 @@ InModuleScope 'PScribo' {
 
             $result = ConvertTo-AlignedString -InputObject $testString -Width 25 -Tabs 2 -NoNewLine
 
-            $result | Should Be $expected
+            $result | Should -Be $expected
         }
 
         It 'Pads string when using center alignment with tabs and adds new line' {
@@ -131,7 +131,7 @@ InModuleScope 'PScribo' {
 
             $result = ConvertTo-AlignedString -InputObject $testString -Width 60 -Align Center -Tabs 2
 
-            $result | Should Be $expected
+            $result | Should -Be $expected
         }
 
         It 'Wraps text at empty space and centers and adds new line' {
@@ -140,7 +140,7 @@ InModuleScope 'PScribo' {
 
             $result = ConvertTo-AlignedString -InputObject $testString -Width 22 -Align Center
 
-            $result | Should Be $expected
+            $result | Should -Be $expected
         }
 
         It 'Wraps text at empty space and centers without new line' {
@@ -149,7 +149,7 @@ InModuleScope 'PScribo' {
 
             $result = ConvertTo-AlignedString -InputObject $testString -Width 22 -Align Center -NoNewLine
 
-            $result | Should Be $expected
+            $result | Should -Be $expected
         }
     }
 }

@@ -7,10 +7,12 @@ Import-Module "$moduleRoot\PScribo.psm1" -Force;
 InModuleScope 'PScribo' {
 
     ## Scaffold root XmlDocument
-    $xmlDocument = New-Object -TypeName System.Xml.XmlDocument;
-    [ref] $null = $xmlDocument.AppendChild($xmlDocument.CreateXmlDeclaration('1.0', 'utf-8', 'yes'));
-    $element = $xmlDocument.AppendChild($xmlDocument.CreateElement('testdocument'));
-    [ref] $null = $element.SetAttribute('name', 'testdocument');
+    BeforeAll {
+        $xmlDocument = New-Object -TypeName System.Xml.XmlDocument;
+        [ref] $null = $xmlDocument.AppendChild($xmlDocument.CreateXmlDeclaration('1.0', 'utf-8', 'yes'));
+        $element = $xmlDocument.AppendChild($xmlDocument.CreateElement('testdocument'));
+        [ref] $null = $element.SetAttribute('name', 'testdocument');
+    }
 
     Describe 'Plugins\Text\Out-XmlDocument' {
 
@@ -19,7 +21,7 @@ InModuleScope 'PScribo' {
 
             Document -Name 'TestDocument' -ScriptBlock { Get-Process | Select-Object -First 1 | Table 'TestTable' } | Out-XmlDocument -Path $testDrive
 
-            Assert-MockCalled -CommandName Out-XmlTable -Exactly 1
+            Should -Invoke -CommandName Out-XmlTable -Exactly 1
         }
 
         It 'calls Out-XmlParagraph' {
@@ -27,7 +29,7 @@ InModuleScope 'PScribo' {
 
             Document -Name 'TestDocument' -ScriptBlock { Paragraph 'TestParagraph' } | Out-XmlDocument -Path $testDrive
 
-            Assert-MockCalled -CommandName Out-XmlParagraph -Exactly 1
+            Should -Invoke -CommandName Out-XmlParagraph -Exactly 1
         }
 
         It 'calls Out-XmlSection' {
@@ -35,7 +37,7 @@ InModuleScope 'PScribo' {
 
             Document -Name 'TestDocument' -ScriptBlock { Section -Name 'TestSection' -ScriptBlock { } } | Out-XmlDocument -Path $testDrive
 
-            Assert-MockCalled -CommandName Out-XmlSection -Exactly 1
+            Should -Invoke -CommandName Out-XmlSection -Exactly 1
         }
     }
 }

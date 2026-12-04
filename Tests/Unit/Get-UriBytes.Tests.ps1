@@ -5,7 +5,9 @@ Import-Module -Name "$moduleRoot\PScribo.psm1" -Force
 
 InModuleScope -ModuleName 'PScribo' -ScriptBlock {
 
-    $testRoot = Split-Path -Path $PSScriptRoot -Parent;
+    BeforeAll {
+        $testRoot = Split-Path -Path $PSScriptRoot -Parent;
+    }
 
     Describe -Name 'Get-UriBytes' -Fixture {
 
@@ -16,8 +18,8 @@ InModuleScope -ModuleName 'PScribo' -ScriptBlock {
 
             $result = Get-UriBytes -Uri $testUri
 
-            $result -is [System.Object[]] | Should Be $true
-            $result[0] -is [System.Byte] | Should Be $true
+            $result -is [System.Object[]] | Should -Be $true
+            $result[0] -is [System.Byte] | Should -Be $true
         }
 
     }

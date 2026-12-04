@@ -8,14 +8,16 @@ InModuleScope 'PScribo' {
 
     Describe 'Plugins\Json\Out-JsonDocument' {
 
-        $path = (Get-PSDrive -Name TestDrive).Root;
+        BeforeAll {
+            $path = (Get-PSDrive -Name TestDrive).Root;
+        }
 
         It 'calls Out-JsonSection' {
             Mock -CommandName Out-JsonSection
 
             Document -Name 'TestDocument' -ScriptBlock { Section -Name 'TestSection' -ScriptBlock { } } | Out-JsonDocument -Path $path
 
-            Assert-MockCalled -CommandName Out-JsonSection -Exactly 1
+            Should -Invoke -CommandName Out-JsonSection -Exactly 1
         }
 
         It 'calls Out-JsonParagraph' {
@@ -23,7 +25,7 @@ InModuleScope 'PScribo' {
 
             Document -Name 'TestDocument' -ScriptBlock { Paragraph 'TestParagraph' } | Out-JsonDocument -Path $path
 
-            Assert-MockCalled -CommandName Out-JsonParagraph -Exactly 1
+            Should -Invoke -CommandName Out-JsonParagraph -Exactly 1
         }
 
          It 'calls Out-JsonTable' {
@@ -31,7 +33,7 @@ InModuleScope 'PScribo' {
 
             Document -Name 'TestDocument' -ScriptBlock { Get-Process | Select-Object -First 1 | Table 'TestTable' } | Out-JsonDocument -Path $path
 
-            Assert-MockCalled -CommandName Out-JsonTable -Exactly 1
+            Should -Invoke -CommandName Out-JsonTable -Exactly 1
         }
 
         It 'calls Out-JsonTOC' {
@@ -39,7 +41,7 @@ InModuleScope 'PScribo' {
 
             Document -Name 'TestDocument' -ScriptBlock { TOC -Name 'TestTOC'; } | Out-JsonDocument -Path $path
 
-            Assert-MockCalled -CommandName Out-JsonTOC -Exactly 1
+            Should -Invoke -CommandName Out-JsonTOC -Exactly 1
         }
     }
 }
