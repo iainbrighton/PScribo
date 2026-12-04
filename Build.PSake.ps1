@@ -206,17 +206,19 @@ Task Clean -Depends Init {
 # Synopsis: Invokes Pester tests
 Task Test -Depends Init {
 
-    $invokePesterParams = @{
-        Path = "$basePath\Tests";
-        OutputFile = "$basePath\TestResults.xml";
-        OutputFormat = 'NUnitXml';
-        Strict = $true;
-        PassThru = $true;
-        Verbose = $false;
-    }
-    $testResult = Invoke-Pester @invokePesterParams;
-    if ($testResult.FailedCount -gt 0) {
-        Write-Error ('Failed "{0}" unit tests.' -f $testResult.FailedCount);
+    $configuration = New-PesterConfiguration;
+    $configuration.Run.Path = "$basePath\Tests";
+    $configuration.Run.PassThru = $true;
+    $configuration.TestResult.Enabled = $true;
+    $configuration.TestResult.OutputPath = "$basePath\TestResults.xml";
+    $configuration.TestResult.OutputFormat = 'NUnitXml';
+
+    $testResult = Invoke-Pester -Configuration $configuration;
+
+    ## FailedCount stays at 0 when a test file does not load, or when a BeforeAll or
+    ## an AfterAll throws, so it cannot be the only gate. Result covers those as well.
+    if ('Passed' -ne $testResult.Result) {
+        Write-Error ('Pester run result was "{0}", with "{1}" failed tests.' -f $testResult.Result, $testResult.FailedCount);
     }
 }
 
