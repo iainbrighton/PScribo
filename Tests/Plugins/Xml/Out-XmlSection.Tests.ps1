@@ -7,17 +7,19 @@ Import-Module "$moduleRoot\PScribo.psm1" -Force;
 InModuleScope 'PScribo' {
 
     ## Scaffold root XmlDocument
-    $xmlDocument = New-Object -TypeName System.Xml.XmlDocument;
-    [ref] $null = $xmlDocument.AppendChild($xmlDocument.CreateXmlDeclaration('1.0', 'utf-8', 'yes'));
-    $element = $xmlDocument.AppendChild($xmlDocument.CreateElement('testdocument'));
-    [ref] $null = $element.SetAttribute('name', 'testdocument');
+    BeforeAll {
+        $xmlDocument = New-Object -TypeName System.Xml.XmlDocument;
+        [ref] $null = $xmlDocument.AppendChild($xmlDocument.CreateXmlDeclaration('1.0', 'utf-8', 'yes'));
+        $element = $xmlDocument.AppendChild($xmlDocument.CreateElement('testdocument'));
+        [ref] $null = $element.SetAttribute('name', 'testdocument');
 
-    ## Scaffold document
-    $pscriboDocument = Document -Name 'TestDocument' -ScriptBlock {
-        Paragraph -Name 'TestParagraph';
-        Get-Process | Select-Object -First 3 | Table 'TestTable';
-        Section -Name 'TestSection' -ScriptBlock {
-            Section -Name 'TestSubSection' { }
+        ## Scaffold document
+        $pscriboDocument = Document -Name 'TestDocument' -ScriptBlock {
+            Paragraph -Name 'TestParagraph';
+            Get-Process | Select-Object -First 3 | Table 'TestTable';
+            Section -Name 'TestSection' -ScriptBlock {
+                Section -Name 'TestSubSection' { }
+            }
         }
     }
 
@@ -28,7 +30,7 @@ InModuleScope 'PScribo' {
 
             Section -Name TestSection -ScriptBlock { Get-Process | Select-Object -First 3 | Table TestTable } | Out-XmlTable
 
-            Assert-MockCalled -CommandName Out-XmlTable -Exactly 1
+            Should -Invoke -CommandName Out-XmlTable -Exactly 1
         }
 
         It 'calls Out-XmlParagraph' {
@@ -36,7 +38,7 @@ InModuleScope 'PScribo' {
 
             Section -Name TestSection -ScriptBlock { Paragraph 'TestParagraph' } | Out-XmlParagraph
 
-            Assert-MockCalled -CommandName Out-XmlParagraph -Exactly 1
+            Should -Invoke -CommandName Out-XmlParagraph -Exactly 1
         }
 
         It 'calls nested Out-XmlSection' {
@@ -45,7 +47,7 @@ InModuleScope 'PScribo' {
 
             Section -Name TestSection -ScriptBlock { Section -Name SubSection { } } | Out-XmlSection
 
-            Assert-MockCalled -CommandName Out-XmlSection -Exactly 1
+            Should -Invoke -CommandName Out-XmlSection -Exactly 1
         }
     }
 }

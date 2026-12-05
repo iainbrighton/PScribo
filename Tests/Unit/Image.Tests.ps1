@@ -5,13 +5,17 @@ Import-Module -Name "$moduleRoot\PScribo.psm1" -Force
 
 InModuleScope -ModuleName 'PScribo' -ScriptBlock {
 
-    $testRoot = Split-Path -Path $PSScriptRoot -Parent
+    BeforeAll {
+        $testRoot = Split-Path -Path $PSScriptRoot -Parent
+    }
 
     Describe -Name 'Image' -Fixture {
 
-        $pscriboDocument = Document -Name 'ScaffoldDocument' -ScriptBlock { }
-        $testJpgFile = Join-Path -Path $testRoot -ChildPath 'TestImage.jpg'
-        $testPngFile = Join-Path -Path $testRoot -ChildPath 'TestImage.png'
+        BeforeAll {
+            $pscriboDocument = Document -Name 'ScaffoldDocument' -ScriptBlock { }
+            $testJpgFile = Join-Path -Path $testRoot -ChildPath 'TestImage.jpg'
+            $testPngFile = Join-Path -Path $testRoot -ChildPath 'TestImage.png'
+        }
 
         It -name 'returns "PSCustomObject" object.' -test {
             $p = Image -Path $testJpgFile

@@ -8,32 +8,34 @@ Import-Module "$moduleRoot\PScribo.psm1" -Force;
 
 InModuleScope 'PScribo' {
 
-    function GetMatch
-    {
-        [CmdletBinding()]
-        param
-        (
-            [System.String] $String,
-            [System.Management.Automation.SwitchParameter] $Complete
-        )
-        Write-Verbose "Pre Match : '$String'"
-        $matchString = $String.Replace('/','\/')
-        if (-not $String.StartsWith('^'))
+    BeforeAll {
+        function GetMatch
         {
-            $matchString = $matchString.Replace('[..]','[\s\S]+')
-            $matchString = $matchString.Replace('[??]','([\s\S]+)?')
-            if ($Complete)
+            [CmdletBinding()]
+            param
+            (
+                [System.String] $String,
+                [System.Management.Automation.SwitchParameter] $Complete
+            )
+            Write-Verbose "Pre Match : '$String'"
+            $matchString = $String.Replace('/','\/')
+            if (-not $String.StartsWith('^'))
             {
-                $matchString = '^<w:test xmlns:w="http:\/\/schemas.openxmlformats.org\/wordprocessingml\/2006\/main">{0}<\/w:test>$' -f $matchString
+                $matchString = $matchString.Replace('[..]','[\s\S]+')
+                $matchString = $matchString.Replace('[??]','([\s\S]+)?')
+                if ($Complete)
+                {
+                    $matchString = '^<w:test xmlns:w="http:\/\/schemas.openxmlformats.org\/wordprocessingml\/2006\/main">{0}<\/w:test>$' -f $matchString
+                }
             }
+            Write-Verbose "Post Match: '$matchString'"
+            return $matchString
         }
-        Write-Verbose "Post Match: '$matchString'"
-        return $matchString
     }
 
     Describe 'Plugins\Word\Out-WordBlankLine' {
 
-        It 'appends paragraph "<w:p />"' {
+        It 'appends paragraph "`<w:p /`>"' {
             $document = Document -Name 'TestDocument' {
                 BlankLine
             }
@@ -41,10 +43,10 @@ InModuleScope 'PScribo' {
             $testDocument = Get-WordDocument -Document $document
 
             $expected = GetMatch '<w:p />'
-            $testDocument.DocumentElement.OuterXml | Should Match $expected
+            $testDocument.DocumentElement.OuterXml | Should -Match $expected
         }
 
-        It 'appends paragraph "<w:p />" per blankline' {
+        It 'appends paragraph "`<w:p /`>" per blankline' {
             $document = Document -Name 'TestDocument' {
                 BlankLine -Count 2
             }
@@ -52,7 +54,7 @@ InModuleScope 'PScribo' {
             $testDocument = Get-WordDocument -Document $document
 
             $expected = GetMatch '<w:p /><w:p />'
-            $testDocument.DocumentElement.OuterXml | Should Match $expected
+            $testDocument.DocumentElement.OuterXml | Should -Match $expected
         }
     }
 }

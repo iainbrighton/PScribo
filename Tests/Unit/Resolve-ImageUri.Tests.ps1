@@ -12,7 +12,7 @@ InModuleScope -ModuleName 'PScribo' -ScriptBlock {
 
             $result = Resolve-ImageUri -Path $testPath
 
-            $result -is [System.Uri] | Should Be $true
+            $result -is [System.Uri] | Should -Be $true
         }
     }
 }

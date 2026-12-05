@@ -6,32 +6,34 @@ Import-Module "$moduleRoot\PScribo.psm1" -Force;
 
 InModuleScope 'PScribo' {
 
-    function GetMatch
-    {
-        [CmdletBinding()]
-        param
-        (
-            [System.String] $String,
-            [System.Management.Automation.SwitchParameter] $Complete
-        )
-        Write-Verbose "Pre Match : '$String'"
-        $matchString = $String.Replace('/','\/')
-        if (-not $String.StartsWith('^'))
+    BeforeAll {
+        function GetMatch
         {
-            $matchString = $matchString.Replace('[..]','[\s\S]+')
-            $matchString = $matchString.Replace('[??]','([\s\S]+)?')
-            if ($Complete)
+            [CmdletBinding()]
+            param
+            (
+                [System.String] $String,
+                [System.Management.Automation.SwitchParameter] $Complete
+            )
+            Write-Verbose "Pre Match : '$String'"
+            $matchString = $String.Replace('/','\/')
+            if (-not $String.StartsWith('^'))
             {
-                $matchString = '^<w:test xmlns:w="http:\/\/schemas.openxmlformats.org\/wordprocessingml\/2006\/main">{0}<\/w:test>$' -f $matchString
+                $matchString = $matchString.Replace('[..]','[\s\S]+')
+                $matchString = $matchString.Replace('[??]','([\s\S]+)?')
+                if ($Complete)
+                {
+                    $matchString = '^<w:test xmlns:w="http:\/\/schemas.openxmlformats.org\/wordprocessingml\/2006\/main">{0}<\/w:test>$' -f $matchString
+                }
             }
+            Write-Verbose "Post Match: '$matchString'"
+            return $matchString
         }
-        Write-Verbose "Post Match: '$matchString'"
-        return $matchString
     }
 
     Describe 'Plugins\Word\Out-WordSection' {
 
-        It 'appends section "<w:p>[..]</w:p>"' {
+        It 'appends section "`<w:p`>[..]`</w:p`>"' {
             $document = Document -Name 'TestDocument' {
                 Section -Name TestSection { }
             }
@@ -39,10 +41,10 @@ InModuleScope 'PScribo' {
             $testDocument = Get-WordDocument -Document $document
 
             $expected = GetMatch '<w:p>[..]</w:p>';
-            $testDocument.DocumentElement.OuterXml | Should Match $expected;
+            $testDocument.DocumentElement.OuterXml | Should -Match $expected;
         }
 
-        It 'appends section spacing "[..]<w:pPr><w:spacing w:before="160" w:after="160" /></w:pPr>[..]"' {
+        It 'appends section spacing "[..]`<w:pPr`>`<w:spacing w:before="160" w:after="160" /`>`</w:pPr`>[..]"' {
             $document = Document -Name 'TestDocument' {
                 Section -Name TestSection { }
             }
@@ -50,10 +52,10 @@ InModuleScope 'PScribo' {
             $testDocument = Get-WordDocument -Document $document
 
             $expected = GetMatch '[..]<w:pPr><w:spacing w:before="160" w:after="160" /></w:pPr>[..]';
-            $testDocument.DocumentElement.OuterXml | Should Match $expected;
+            $testDocument.DocumentElement.OuterXml | Should -Match $expected;
         }
 
-        It 'appends section style "[..]<w:pStyle w:val="CustomStyle" />[..]"' {
+        It 'appends section style "[..]`<w:pStyle w:val="CustomStyle" /`>[..]"' {
             $document = Document -Name 'TestDocument' {
                 Style -Name 'CustomStyle' -Color AAA
                 Section -Name TestSection -Style 'CustomStyle' { }
@@ -62,10 +64,10 @@ InModuleScope 'PScribo' {
             $testDocument = Get-WordDocument -Document $document
 
             $expected = GetMatch '[..]<w:pStyle w:val="CustomStyle" />[..]';
-            $testDocument.DocumentElement.OuterXml | Should Match $expected;
+            $testDocument.DocumentElement.OuterXml | Should -Match $expected;
         }
 
-        It 'outputs indented section "<w:p><w:pPr><w:ind w:left="1440" />[..]</w:p>" (#73)' {
+        It 'outputs indented section "`<w:p`>`<w:pPr`>`<w:ind w:left="1440" /`>[..]`</w:p`>" (#73)' {
             $document = Document -Name 'TestDocument' {
                 Section -Name TestSection -Tabs 2 { }
             }
@@ -73,7 +75,7 @@ InModuleScope 'PScribo' {
             $testDocument = Get-WordDocument -Document $document
 
             $expected = GetMatch '[..]<w:pPr>[??]<w:ind w:left="1440" />[..]</w:pPr>[..]';
-            $testDocument.DocumentElement.OuterXml | Should Match $expected;
+            $testDocument.DocumentElement.OuterXml | Should -Match $expected;
         }
 
         It 'increases section spacing between section levels' {
@@ -88,10 +90,10 @@ InModuleScope 'PScribo' {
             $testDocument = Get-WordDocument -Document $document
 
             $expected = GetMatch '[..]<w:pPr><w:spacing w:before="240" w:after="240" /></w:pPr>[..]';
-            $testDocument.DocumentElement.OuterXml | Should Match $expected;
+            $testDocument.DocumentElement.OuterXml | Should -Match $expected;
         }
 
-        It 'appends "[..]<w:r><w:t>Section Run</w:t></w:r></w:p>" run' {
+        It 'appends "[..]`<w:r`>`<w:t`>Section Run`</w:t`>`</w:r`>`</w:p`>" run' {
             $document = Document -Name 'TestDocument' {
                 Section -Name 'Section Run' { }
             }
@@ -99,7 +101,7 @@ InModuleScope 'PScribo' {
             $testDocument = Get-WordDocument -Document $document
 
             $expected = GetMatch '[..]<w:r><w:t>Section Run</w:t></w:r></w:p>';
-            $testDocument.DocumentElement.OuterXml | Should Match $expected;
+            $testDocument.DocumentElement.OuterXml | Should -Match $expected;
         }
 
         It 'adds section numbering when enabled' {
@@ -112,7 +114,7 @@ InModuleScope 'PScribo' {
             $testDocument = Get-WordDocument -Document $document
 
             $expected = GetMatch '[..]<w:r><w:t>2 Numbered Section</w:t></w:r></w:p>';
-            $testDocument.DocumentElement.OuterXml | Should Match $expected;
+            $testDocument.DocumentElement.OuterXml | Should -Match $expected;
         }
     }
 }

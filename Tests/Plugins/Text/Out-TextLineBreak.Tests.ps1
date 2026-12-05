@@ -6,18 +6,22 @@ Import-Module "$moduleRoot\PScribo.psm1" -Force;
 
 InModuleScope 'PScribo' {
 
-    $isNix = $false
-    if (($PSVersionTable['PSEdition'] -eq 'Core') -and (-not $IsWindows))
-    {
-        $isNix = $true
+    BeforeAll {
+        $isNix = $false
+        if (($PSVersionTable['PSEdition'] -eq 'Core') -and (-not $IsWindows))
+        {
+            $isNix = $true
+        }
     }
 
 
     Describe 'Plugins\Text\Out-TextLineBreak' {
 
         ## Scaffold document options
-        $pscriboDocument = Document -Name 'TestDocument' -ScriptBlock {}
-        $Options = New-PScriboTextOption;
+        BeforeAll {
+            $pscriboDocument = Document -Name 'TestDocument' -ScriptBlock {}
+            $Options = New-PScriboTextOption;
+        }
 
         It 'Defaults to 120 and includes new line' {
             $expected = 122
@@ -25,7 +29,7 @@ InModuleScope 'PScribo' {
 
             $l = Out-TextLineBreak
 
-            $l.Length | Should Be $expected
+            $l.Length | Should -Be $expected
         }
 
         It 'Truncates to 40 and includes new line' {
@@ -35,7 +39,7 @@ InModuleScope 'PScribo' {
 
             $l = Out-TextLineBreak
 
-            $l.Length | Should Be $expected
+            $l.Length | Should -Be $expected
         }
 
         It 'Wraps lines and includes new line' {
@@ -45,7 +49,7 @@ InModuleScope 'PScribo' {
 
             $l = Out-TextLineBreak
 
-            $l.Length | Should Be $expected
+            $l.Length | Should -Be $expected
         }
     }
 }

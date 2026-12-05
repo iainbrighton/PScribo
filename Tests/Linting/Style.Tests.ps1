@@ -1,27 +1,33 @@
-$repoRoot = (Resolve-Path "$PSScriptRoot\..\..").Path;
-
 #Style rules based on Pester v. 4.0.2-rc2
-Describe 'Linting\Style' -Tags "Style" {
+BeforeDiscovery {
 
-    $excludedPaths = @(
-                        '.git*',
-                        '.vscode',
-                        'DSCResources', # We'll take the public DSC resources as-is
-                        'Release',
-                        '*.png',
-                        '*.jpg',
-                        '*.docx',
-                        '*.enc',
-                        '*.dll',
-                        'appveyor-tools',
-                        'TestResults.xml',
-                        'Tests',
-                        'Docs',
-                        'PScriboExample.txt',
-                        'Lib'
-                    );
+    $repoRoot = (Resolve-Path "$PSScriptRoot\..\..").Path;
 
-    function TestStylePath {
+        $excludedPaths = @(
+                            '.git*',
+                            '.vscode',
+                            'DSCResources', # We'll take the public DSC resources as-is
+                            'Release',
+                            '*.png',
+                            '*.jpg',
+                            '*.docx',
+                            '*.enc',
+                            '*.dll',
+                            'appveyor-tools',
+                            'TestResults.xml',
+                            'Tests',
+                            'Docs',
+                            'PScriboExample.txt',
+                            'Lib'
+                        );
+
+    function GetStyleFile {
+        <#
+            Walks the tree and returns one entry per file to check. In Pester 4 this
+            function called It directly, which stops working once discovery and run
+            are separate passes: the It body would run after discovery, when $_ no
+            longer holds the file it was written for.
+        #>
         [CmdletBinding()]
         param (
             [Parameter(Mandatory, ValueFromPipeline)]
@@ -35,39 +41,46 @@ Describe 'Linting\Style' -Tags "Style" {
                 ForEach-Object {
                     if ($_ -is [System.IO.FileInfo])
                     {
-                        It "File '$($_.FullName.Replace($repoRoot,''))' contains no trailing whitespace" {
-                            $badLines = @(
-                                $lines = [System.IO.File]::ReadAllLines($_.FullName)
-                                $lineCount = $lines.Count
-
-                                for ($i = 0; $i -lt $lineCount; $i++) {
-                                    if ($lines[$i] -match '\s+$') {
-                                        'File: {0}, Line: {1}' -f $_.FullName, ($i + 1)
-                                    }
-                                }
-                            )
-
-                            @($badLines).Count | Should Be 0
-                        }
-
-                        It "File '$($_.FullName.Replace($repoRoot,''))' ends with a newline" {
-
-                            $string = [System.IO.File]::ReadAllText($_.FullName)
-                            ($string.Length -gt 0 -and $string[-1] -ne "`n") | Should Be $false
-                        }
+                        @{ FullName = $_.FullName; RelativeName = $_.FullName.Replace($repoRoot, '') }
                     }
                     elseif ($_ -is [System.IO.DirectoryInfo])
                     {
-                        TestStylePath -Path $_.FullName -Exclude $Exclude
+                        GetStyleFile -Path $_.FullName -Exclude $Exclude
                     }
                 }
         } #end process
     } #end function
 
-    Get-ChildItem -Path $repoRoot -Exclude $excludedPaths |
-        ForEach-Object {
-            TestStylePath -Path $_.FullName -Exclude $excludedPaths
-        }
+    $styleFiles = @(
+        Get-ChildItem -Path $repoRoot -Exclude $excludedPaths |
+            ForEach-Object {
+                GetStyleFile -Path $_.FullName -Exclude $excludedPaths
+            }
+    )
+}
+
+Describe 'Linting\Style' -Tags "Style" {
+
+    It "File '<RelativeName>' contains no trailing whitespace" -ForEach $styleFiles {
+        $badLines = @(
+            $lines = [System.IO.File]::ReadAllLines($FullName)
+            $lineCount = $lines.Count
+
+            for ($i = 0; $i -lt $lineCount; $i++) {
+                if ($lines[$i] -match '\s+$') {
+                    'File: {0}, Line: {1}' -f $FullName, ($i + 1)
+                }
+            }
+        )
+
+        @($badLines).Count | Should -Be 0
+    }
+
+    It "File '<RelativeName>' ends with a newline" -ForEach $styleFiles {
+
+        $string = [System.IO.File]::ReadAllText($FullName)
+        ($string.Length -gt 0 -and $string[-1] -ne "`n") | Should -Be $false
+    }
 }
 
 <#

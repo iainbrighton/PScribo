@@ -5,7 +5,9 @@ Import-Module -Name "$moduleRoot\PScribo.psm1" -Force
 
 InModuleScope -ModuleName 'PScribo' -ScriptBlock {
 
-    $testRoot = Split-Path -Path $PSScriptRoot -Parent
+    BeforeAll {
+        $testRoot = Split-Path -Path $PSScriptRoot -Parent
+    }
 
     Describe -Name 'ConvertTo-Image' -Fixture {
 
@@ -16,7 +18,7 @@ InModuleScope -ModuleName 'PScribo' -ScriptBlock {
 
             $result = ConvertTo-Image -Bytes $testBytes
 
-            $result -is [System.Drawing.Image] | Should Be $true
+            $result -is [System.Drawing.Image] | Should -Be $true
         }
 
     }
