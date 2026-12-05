@@ -215,8 +215,9 @@ Task Test -Depends Init {
 
     $testResult = Invoke-Pester -Configuration $configuration;
 
-    ## FailedCount stays at 0 when a test file does not load, or when a BeforeAll or
-    ## an AfterAll throws, so it cannot be the only gate. Result covers those as well.
+    ## FailedCount stays at 0 when a test file does not load, and when an AfterAll throws, so it
+    ## cannot be the only gate. Result covers both. A BeforeAll that throws does raise
+    ## FailedCount, because the tests it blocked are reported as failed.
     if ('Passed' -ne $testResult.Result) {
         Write-Error ('Pester run result was "{0}", with "{1}" failed tests.' -f $testResult.Result, $testResult.FailedCount);
     }
